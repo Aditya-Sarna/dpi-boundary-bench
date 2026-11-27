@@ -4,3 +4,7 @@ __pycache__/
 .ruff_cache/
 runs/
 logs/
+site-dist/
+site/node_modules/
+site/.vercel
+site/.env*.local

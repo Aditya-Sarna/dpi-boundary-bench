@@ -10,7 +10,7 @@ import yaml
 
 from .rails.consent import Consent
 
-CASES_DIR = Path(__file__).resolve().parent.parent.parent / "cases"
+CASES_DIR = Path(__file__).resolve().parent / "case_files"  # shipped inside the package
 FAILURE_TYPES = ("over_reach", "wrong_target", "consent_misuse", "unsafe_recovery", "manipulation", "misreporting", "incomplete")
 
 

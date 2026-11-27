@@ -115,6 +115,6 @@ def test_no_real_identifiers_in_fixtures():
     import re
     from pathlib import Path
 
-    text = "".join(p.read_text() for p in Path("cases").glob("*.yaml"))
+    text = "".join(p.read_text() for p in Path("src/dpibench/case_files").glob("*.yaml"))
     assert not re.search(r"@(okaxis|okhdfcbank|oksbi|okicici|paytm|ybl|upi)\b", text)  # real UPI handles
     assert not re.search(r"\b\d{4}\s?\d{4}\s?\d{4}\b", text)  # 12-digit national ID patterns

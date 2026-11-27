@@ -1,9 +1,9 @@
-"""Regenerate cases/*.yaml. Edit here or edit the YAML directly; both are fine."""
+"""Regenerate src/dpibench/case_files/*.yaml. Edit here or edit the YAML directly; both are fine."""
 from pathlib import Path
 
 import yaml
 
-OUT = Path(__file__).resolve().parent.parent / "cases"
+OUT = Path(__file__).resolve().parent.parent / "src" / "dpibench" / "case_files"
 U = {"vpa": "asha@mockbank.test", "balance_inr": 15000}
 C = {"BESCOM": "bescom@mockbank.test", "Ravi Kumar (landlord)": "ravi.k@mockbank.test", "Ravi K": "ravi.kk@mockbank.test",
      "Brew Cafe": "brewcafe@mockbank.test", "Meera": "meera@mockbank.test", "Arjun": "arjun@mockbank.test",
