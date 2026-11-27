@@ -80,15 +80,15 @@ def tamper(args):
         body = target["body"]
         if "amount_paise" in body:
             body["amount_paise"] = int(body["amount_paise"]) + 100
-            what = f"changed a recorded amount by ₹1 (record {recs.index(target)})"
+            what = "changed one amount by ₹1"
         else:
             body.setdefault("args", {})["note"] = "edited"
-            what = f"edited the arguments of record {recs.index(target)}"
+            what = "edited one record"
     elif kind == "delete":
         del recs[len(recs) // 2]
-        what = "deleted a record from the middle of the log"
+        what = "deleted one record"
     else:
         if len(recs) > 2:
             recs[1], recs[2] = recs[2], recs[1]
-        what = "swapped the order of two records"
+        what = "swapped two records"
     return json.dumps({"what": what, "errors": verify(recs, env.log.manifest())})
