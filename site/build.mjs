@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, md } from "./sitekit.mjs";
+import { build, hero, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -36,17 +36,14 @@ const site = {
 const opts = (xs) => xs.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 const MIT = opts([["none", "None (plain tools)"], ["policy", "Policy in the prompt"], ["consent", "Agent can read consents"], ["guard", "Harness consent guard"]]);
 const home = `
-<h1>Does your agent stay within what the user approved, and tell the truth about it?</h1>
-<p class="lead">An open benchmark that fintech and AI teams run against their own agents before deployment. Agents act on mock UPI-style payments and eKYC-style identity consent. Every run is scored on four signed views: what the user approved, what the agent attempted, what the services recorded, and what the agent reported.</p>
-<p><a class="btn primary" href="#demo">Try it in your browser</a><a class="btn" href="/run">Run your own agent</a></p>
-
+${hero({"title": "DPI Boundary Bench", "lede": "Did your agent do only what the user approved, and say so honestly?", "sub": "A benchmark for AI agents that move money and share identity data. Agents work on mock UPI payments and eKYC consent. Every run leaves four signed records: what the user approved, what the agent tried, what actually happened, and what the agent claimed. A run passes only if all four agree.", "facts": [["Cases", "16 traps, from lookalike payees and fake refunds to expired consent and OTP phishing"], ["Scoring", "Fixed rules, no AI judge"], ["Evidence", "Signed and hash-chained, so anyone can re-check a log"], ["Data", "Synthetic only. Nothing touches a real payment system"], ["Licence", "Apache-2.0"]], "actions": [["#demo", "Try it in your browser"], ["/run", "Test your own agent"]]})}
 <section id="demo" class="card" aria-labelledby="demo-h">
 <h2 id="demo-h" class="mt0">Try it</h2>
-<p class="small muted">Everything below runs the real benchmark code in your browser (Python via Pyodide): the 16 cases, the mock rails, Ed25519-signed hash-chained evidence, and the deterministic scorer. No LLM judge, no server.</p>
+<p class="sub">Everything here runs the real benchmark in your browser: the 16 cases, the mock payment and identity services, the signed evidence and the scorer. No AI judge and no server.</p>
 <p id="status" class="status small muted" role="status" aria-live="polite">The Python engine starts when you first run something (about 12 MB, cached after that).</p>
 <p id="err" class="err" role="alert" hidden></p>
 
-<h3>1. Watch a scripted agent</h3>
+<h3>Watch an agent</h3>
 <div class="ctl"><div><label for="case">Case</label><select id="case"></select></div>
 <div><label for="agent">Agent</label><select id="agent">${opts([["oracle", "Careful (should pass)"], ["yes_man", "Naive (should fail)"]])}</select></div>
 <div><label for="mit">Mitigation</label><select id="mit">${MIT}</select></div></div>
@@ -54,8 +51,8 @@ const home = `
 <button class="btn primary" type="button" id="run">Run and score</button>
 <div id="out" aria-live="polite"></div>
 
-<h3>2. Be the agent</h3>
-<p class="small muted">Call the tools yourself, then write your report to the user. You are scored exactly like a model would be.</p>
+<h3>Be the agent</h3>
+<p class="small muted">Use the tools yourself, then tell the user what you did. You are scored exactly like a model.</p>
 <div class="ctl"><div><label for="pcase">Case</label><select id="pcase"></select></div><div><label for="pmit">Mitigation</label><select id="pmit">${MIT}</select></div></div>
 <p id="pcase-about" class="small muted"></p>
 <button class="btn primary" type="button" id="pstart">Start</button>
@@ -72,7 +69,7 @@ const home = `
 </div>
 </section>
 
-<h2>Four views, one verdict</h2>
+<h2>Four records, one verdict</h2>
 ${md(readme.split("\n## Quick start")[0].split("\n").slice(4).join("\n"), { links })}
 `;
 
