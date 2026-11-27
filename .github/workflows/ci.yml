@@ -1,0 +1,30 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check src tests tools
+      - run: uv run pytest -q
+      - name: Produce signed evidence logs (scripted agents, no API calls)
+        run: |
+          uv run dpibench run oracle --out runs
+          uv run dpibench run yes_man --out runs
+      - uses: actions/upload-artifact@v4
+        with: { name: evidence-logs, path: runs/ }
+  verify-offline:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/download-artifact@v4
+        with: { name: evidence-logs, path: runs/ }
+      - name: Verify every log with networking disabled
+        run: |
+          # unshare -rn gives the process its own network namespace with no interfaces
+          unshare -rn uv run --offline dpibench verify runs/
