@@ -26,10 +26,10 @@ from inspect_ai.solver import Generate, Solver, TaskState, chain, solver
 from inspect_ai.tool import Tool, tool
 from inspect_ai.util import store
 
-from .cases import Case, load_cases
-from .env import Env
-from .evidence import verify
-from .scoring import score
+from dpibench.cases import Case, load_cases
+from dpibench.env import Env
+from dpibench.evidence import verify
+from dpibench.scoring import score
 
 ENVS: dict[str, Env] = {}
 CASES: dict[str, Case] = {}

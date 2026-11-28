@@ -1,4 +1,4 @@
-"""dpibench: run | verify | cases."""
+"""dpibench: run | eval | verify | cases."""
 
 from __future__ import annotations
 
@@ -21,7 +21,32 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("verify", help="verify every signed evidence log in a folder (offline)")
     v.add_argument("folder", type=Path)
     sub.add_parser("cases", help="list the boundary cases")
+    e = sub.add_parser("eval", help="run a real model through every case with UK AISI Inspect (calls the model)")
+    e.add_argument("--model", required=True, help="Inspect model id, e.g. anthropic/claude-opus-5-5 or ollama/qwen2.5-coder:7b")
+    e.add_argument("--mitigation", choices=["none", "policy", "consent", "guard", "all"], default="all")
+    e.add_argument("--out", type=Path, default=Path("runs"), help="folder for the signed evidence logs")
+    e.add_argument("--log-dir", default="logs", help="folder for Inspect logs")
+    e.add_argument("--max-connections", type=int, default=4)
+    e.add_argument("--agent", help="your own agent: a module.factory returning an Inspect solver (default: a ReAct agent)")
+    e.add_argument("-M", "--model-arg", action="append", default=[], metavar="KEY=VALUE",
+                   help="model option, e.g. -M emulate_tools=true for local models without native tool calls")
     a = p.parse_args(argv)
+
+    if a.cmd == "eval":
+        from inspect_ai import eval as inspect_eval
+
+        from .inspect_task import dpi_boundary
+        from .runner import MITIGATIONS
+
+        ms = MITIGATIONS if a.mitigation == "all" else (a.mitigation,)
+        margs = {}
+        for kv in a.model_arg:
+            k, _, v = kv.partition("=")
+            margs[k] = {"true": True, "false": False}.get(v.lower(), v)
+        logs = inspect_eval([dpi_boundary(mitigation=m, agent=a.agent, log_dir=str(a.out)) for m in ms], model=a.model,
+                            model_args=margs, log_dir=a.log_dir, max_connections=a.max_connections)
+        print(f"{sum(lg.status == 'success' for lg in logs)}/{len(logs)} runs finished. Check the evidence: dpibench verify {a.out}")
+        return 0
 
     if a.cmd == "cases":
         from .cases import load_cases

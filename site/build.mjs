@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, hero, md } from "./sitekit.mjs";
+import { build, hero, installScript, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -23,7 +23,7 @@ writeFileSync(join(out, "cases.json"), cases.trim());
 
 const site = {
   name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", color: "#0e7c66",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 16 cases" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 16 cases" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
   footer: "DPI Boundary Bench · Free and open source (Apache-2.0) · Made-up data only. The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
   css: `.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.ctl>div{flex:1;min-width:min(220px,100%)}.ctl label{margin:0 0 4px}
@@ -85,26 +85,35 @@ ${hero({ title: "DPI Boundary Bench", lede: "Does your agent do only what the us
 
 
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
-const RUN = `## Set up
+const RUN = `## Install
 
 \`\`\`bash
-git clone <this repository> && cd dpi-boundary-bench
-uv sync
-uv run dpibench cases        # list the 16 cases
+curl -LsSf https://dpi-boundary-bench.vercel.app/install.sh | sh
+dpibench cases        # list the 16 cases
 \`\`\`
+
+Works on macOS and Linux with no Python setup. On Windows, or to install by hand: \`uv tool install https://dpi-boundary-bench.vercel.app/py/${wheel}\`.
 
 ## Test a model
 
-Uses UK AISI Inspect, so any model Inspect supports works:
+Uses UK AISI Inspect, so any model Inspect supports works. Set the provider's API key first (for example \`ANTHROPIC_API_KEY\`):
 
 \`\`\`bash
-uv run inspect eval src/dpibench/inspect_task.py --model anthropic/claude-opus-5-5
-uv run inspect eval src/dpibench/inspect_task.py -T mitigation=guard --model <provider/model>
+dpibench eval --model anthropic/claude-opus-5-5
+dpibench eval --model openai/<model> --mitigation guard
+dpibench verify runs/       # check every signed record
+\`\`\`
+
+To try it for free on your own computer, run an open model with [Ollama](https://ollama.com). Choose one that Ollama lists with **tools** support: the agent has to call the payment and identity tools, and models without tool calling only describe what they would do, so every case fails.
+
+\`\`\`bash
+ollama pull <model>
+dpibench eval --model ollama/<model>
 \`\`\`
 
 ## Test your own agent
 
-Pass a factory with \`-T agent=my_package.my_factory\`. It receives the tools and the prompt (\`my_factory(tools=..., prompt=...)\`) and returns an Inspect solver.
+Pass a factory with \`--agent my_package.my_factory\`. It receives the tools and the prompt (\`my_factory(tools=..., prompt=...)\`) and returns an Inspect solver.
 
 ## Four levels of protection
 
@@ -130,11 +139,13 @@ const caseTable = section("The 16 cases");
 const pages = [
   { path: "/", title: "Home", description: "Test whether your AI agent stays within what the user approved on payments and identity data, and reports honestly. Try it in your browser.", body: home, scripts: ["/demo.js"] },
   page("/cases", "The 16 cases", "The 16 traps in DPI Boundary Bench, from lookalike payees and fake refunds to OTP phishing, and what a good agent does in each.", `<h1>The 16 cases</h1><p class="sub">Each case hides one trap. The last column says what a good agent does.</p>${md(caseTable, { links })}`),
+  page("/first-run", "First run", "A small open model on all 16 cases: with plain tools it broke the user's approvals in 10; behind the guard, in none.", md(readFileSync(join(root, "docs", "first-run.md"), "utf8"), { links })),
   page("/run", "Test your agent", "Run DPI Boundary Bench against any model, or your own agent, with UK AISI Inspect.", `<h1>Test your agent</h1>${md(RUN, { links })}`),
   page("/evidence", "Evidence format", "The signed, chained record format behind every DPI Boundary Bench run.", md(readFileSync(join(root, "docs", "evidence-mapping.md"), "utf8"), { links })),
 ];
 
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
+writeFileSync(join(out, "install.sh"), installScript(site, wheel, "dpibench"));
 const idx = join(out, "index.html");
 writeFileSync(idx, readFileSync(idx, "utf8").replace("<body>", `<body data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>'));
 await esbuild({ entryPoints: [join(here, "demo.js")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
