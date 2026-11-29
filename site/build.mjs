@@ -22,7 +22,7 @@ const cases = execFileSync("uv", ["run", "python", "-c", "import json,runpy;prin
 writeFileSync(join(out, "cases.json"), cases.trim());
 
 const site = {
-  name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", color: "#0e7c66",
+  name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", repo: "https://github.com/Aditya-Sarna/dpi-boundary-bench", color: "#0e7c66",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 16 cases" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
   footer: "DPI Boundary Bench · Free and open source (Apache-2.0) · Made-up data only. The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
