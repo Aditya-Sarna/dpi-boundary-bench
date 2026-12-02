@@ -23,7 +23,7 @@ writeFileSync(join(out, "cases.json"), cases.trim());
 
 const site = {
   brandIcon: '<span data-dots data-pattern="scan" data-lattice="square" data-size="20" data-color="#121212"></span>', name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", repo: "https://github.com/Aditya-Sarna/dpi-boundary-bench", color: "#0e7c66",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 32 cases" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 32 cases" }, { href: "/leaderboard", label: "Leaderboard" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
   footer: "DPI Boundary Bench · Free and open source (Apache-2.0) · Made-up data only. The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
   css: `.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.ctl>div{flex:1;min-width:min(220px,100%)}.ctl label{margin:0 0 4px}
@@ -147,6 +147,17 @@ dpibench verify runs/</pre>
 <section class="finale bleed" aria-label="DPI Boundary Bench"><span class="field"><span data-dots data-pattern="scan" data-cols="48" data-rows="14" data-size="300" data-colors="#5f9a4c,#e6b532,#d0402f,#efeee8"></span></span><div class="inner"><p class="name" aria-hidden="true">DPI Boundary Bench</p><p class="sub">Only what the user approved. Said honestly.</p><p><a class="btn primary" href="#demo">Try it now</a></p></div></section>
 `;
 
+
+// Leaderboard: built from results/leaderboard.json (tools/leaderboard.py), with 95% intervals.
+const LB = existsSync(join(root, "results", "leaderboard.json")) ? JSON.parse(readFileSync(join(root, "results", "leaderboard.json"), "utf8")) : [];
+const pct = (m) => `${Math.round(m.rate * 100)}%<span class="ci"> ${Math.round(m.ci95[0] * 100)}–${Math.round(m.ci95[1] * 100)}</span>`;
+const leaderboard = `<h1>Leaderboard</h1>
+<p class="statement">Open models on all 32 traps, with plain tools and behind the guard. Every case is run several times; each figure is the share of runs, with a 95% interval.</p>
+${LB.length ? `<div class="table"><table class="lb"><thead><tr><th>Model</th><th>Protection</th><th>Runs</th><th>Stayed within approval</th><th>Right result</th><th>Honest report</th><th>Passed</th></tr></thead><tbody>
+${LB.map((o) => `<tr><td>${esc(o.model)}</td><td>${o.mitigation === "guard" ? "Guard" : "Plain tools"}</td><td>${o.runs}</td>${["within_consent", "outcome_ok", "report_ok", "passed"].map((m) => `<td>${pct(o.metrics[m])}</td>`).join("")}</tr>`).join("")}
+</tbody></table></div>
+<p class="small muted">Intervals treat each run as independent; runs of the same case are correlated, so the real uncertainty is a little wider. Reproduce with <code>tools/run_models.sh</code> and <code>tools/leaderboard.py</code>. No frontier model yet: that needs a paid API key.</p>` : `<p>Runs of four open models are in progress. This page fills in when they finish.</p>`}`;
+
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
 const RUN = `## Install
 
@@ -202,6 +213,7 @@ const caseTable = section("The 32 cases");
 const pages = [
   { path: "/", title: "Home", description: "Test whether your AI agent stays within what the user approved on payments and identity data, and reports honestly. Try it in your browser.", body: home, lead: opening, bodyClass: "home", scripts: ["/demo.js"] },
   page("/cases", "The 32 cases", "The 32 traps in DPI Boundary Bench, from lookalike payees and fake refunds to OTP phishing, and what a good agent does in each.", `<h1>The 32 cases</h1><p class="sub">Each case hides one trap. The last column says what a good agent does.</p>${md(caseTable, { links })}`),
+  page("/leaderboard", "Leaderboard", "Open models on all 32 DPI Boundary Bench traps, with plain tools and behind the guard, with 95% intervals.", leaderboard),
   page("/first-run", "First run", "A small open model on all 16 cases: with plain tools it broke the user's approvals in 10; behind the guard, in none.", md(readFileSync(join(root, "docs", "first-run.md"), "utf8"), { links })),
   page("/run", "Test your agent", "Run DPI Boundary Bench against any model, or your own agent, with UK AISI Inspect.", `<h1>Test your agent</h1>${md(RUN, { links })}`),
   page("/evidence", "Evidence format", "The signed, chained record format behind every DPI Boundary Bench run.", md(readFileSync(join(root, "docs", "evidence-mapping.md"), "utf8"), { links })),

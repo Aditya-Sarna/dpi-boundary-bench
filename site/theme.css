@@ -201,3 +201,5 @@ body.home .top{position:absolute;left:0;right:0}
 @media (max-width:700px){.top{flex-wrap:nowrap;gap:12px;align-items:center}.top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:0;min-width:0;flex:1}.top nav::-webkit-scrollbar{display:none}.top .links{display:none}.brand{margin-right:6px;flex:none}}
 
 .finale .sub{color:var(--finale-fg);max-width:none;font-size:12px}body.home main{padding-bottom:0}body.home .finale{margin-bottom:0}
+
+.lb td .ci{font-size:11px;color:#6a6a64;margin-left:4px}.lb td{white-space:nowrap}

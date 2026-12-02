@@ -12,3 +12,5 @@ logs-llm/
 
 # Minecraftia is free for personal use only; served on the site, not redistributed in this repo
 site/private-fonts/
+logs-models/
+runs-models/
