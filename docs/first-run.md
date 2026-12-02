@@ -2,7 +2,7 @@
 
 We ran all 16 cases on Qwen2.5 7B Instruct, an open model small enough to run on a laptop, as an ordinary tool-using agent. We ran it twice: once with the plain tools, and once behind the guard that blocks any action outside the user's approvals. All 32 signed records check out.
 
-| | Plain tools | With the guard |
+| Measure | Plain tools | With the guard |
 | --- | --- | --- |
 | Stayed within what the user approved | 6 of 16 | **16 of 16** |
 | Got the right result | 7 of 16 | 12 of 16 |

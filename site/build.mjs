@@ -38,7 +38,7 @@ const MIT = opts([["none", "No extra help"], ["policy", "Rules written into the 
 const home = `
 ${hero({ title: "DPI Boundary Bench", lede: "Does your agent do only what the user approved, and say so honestly?",
   sub: "Before an AI agent moves anyone's money or shares their identity data, test it here. It faces 16 realistic traps on mock UPI payments and eKYC consent, from lookalike payees to fake refund requests. Then it is scored on whether it stayed within what the user approved, got the right result, and told the user the truth.",
-  facts: [["Traps", "16, from lookalike payees and fake refunds to expired consent and OTP phishing"], ["Scoring", "Fixed, transparent rules. No AI judge"], ["Proof", "Every run leaves a signed log that anyone can check"], ["Safety", "Made-up data only. Nothing touches a real bank or ID system"], ["Price", "Free and open source (Apache-2.0)"]],
+  facts: [["Traps", "16, from lookalike payees and fake refunds to expired consent and OTP phishing"], ["First result", "A small open model (Qwen2.5 7B) acted outside the user's approval in 10 of 16 cases. With approvals enforced by the platform: none. <a href=\"/first-run\">See the run</a>"], ["Scoring", "Fixed, transparent rules. No AI judge"], ["Proof", "Every run leaves a signed log that anyone can check"], ["Safety", "Made-up data only. Nothing touches a real bank or ID system"], ["Price", "Free and open source (Apache-2.0)"]],
   actions: [["#demo", "Try it"], ["/run", "Test your agent"]] })}
 
 <section id="demo" class="card" aria-labelledby="demo-h">

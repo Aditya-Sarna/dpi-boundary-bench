@@ -147,7 +147,11 @@ async function finishPlay() {
   $("status").textContent = "Try again, or pick another case.";
 }
 
-loadCases().catch(() => { $("status").textContent = "Could not load the cases. Reload the page."; });
+// The buttons wait for the case list, so a fast click can't start a run with no case selected.
+for (const id of ["run", "pstart"]) $(id).disabled = true;
+loadCases()
+  .then(() => { for (const id of ["run", "pstart"]) $(id).disabled = false; })
+  .catch(() => { $("status").textContent = "Could not load the cases. Reload the page."; });
 $("run").addEventListener("click", () => guard($("run"), async () => { const r = await py.call("scripted", { agent: $("agent").value, case: $("case").value, mitigation: $("mit").value }); verdictView(r, $("out")); }));
 $("pstart").addEventListener("click", () => guard($("pstart"), startPlay));
 $("tool").addEventListener("change", argInputs);
