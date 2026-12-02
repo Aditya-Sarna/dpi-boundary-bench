@@ -53,7 +53,7 @@ if (items.length && !still && "IntersectionObserver" in window) {
 
 // ------------------------------------------------------------------ Header: the app name drops into place
 // Letters fall in one by one with a bounce, then scramble through pixel glyphs on hover. On the home page the giant
-// title flies up and fades as you scroll, and the name lands in a solid header bar just as it leaves.
+// title flies up and fades as you scroll.
 const bar = document.querySelector(".top");
 const brandT = document.querySelector(".brand-t");
 if (bar && brandT) {
@@ -95,8 +95,9 @@ if (bar && brandT) {
 
   const opening = document.getElementById("opening");
   const titleEl = opening?.querySelector(".title");
-  let docked = !opening;
-  if (!opening) drop();
+  // The header stays at the top of the page. The name drops in on load, or once the opening hands over to the title.
+  if (!opening || opening.classList.contains("titled")) drop();
+  else new MutationObserver((_, mo) => { if (opening.classList.contains("titled")) { mo.disconnect(); drop(); } }).observe(opening, { attributes: true, attributeFilter: ["class"] });
   let queued = false;
   const onScroll = () => {
     queued = false;
@@ -107,13 +108,35 @@ if (bar && brandT) {
         titleEl.style.transform = p ? `translateY(${-p * 24}vh) scale(${1 - p * 0.45})` : "";
         titleEl.style.opacity = p ? String(Math.max(0, 1 - p * 1.15)) : "";
       }
-      const nowDocked = p > 0.6;
-      if (nowDocked !== docked) { docked = nowDocked; if (docked) drop(); else bar.classList.remove("named"); }
-      bar.classList.toggle("solid", y > innerHeight * 0.8);
-    } else {
-      bar.classList.toggle("solid", y > 8);
     }
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
+}
+
+// ------------------------------------------------------------------ Story sections
+// A short narrative told in steps. The Dots picture beside it stays put while you scroll, and morphs to match
+// whichever step is in the middle of the screen: its pattern, colours and (for progress) how full it is.
+for (const story of document.querySelectorAll(".story")) {
+  const vis = story.querySelector(".story-vis [data-dots]");
+  const cap = story.querySelector(".story-cap");
+  const count = story.querySelector(".story-count");
+  const steps = [...story.querySelectorAll("[data-step]")];
+  if (!vis || !steps.length) continue;
+  let current = null;
+  const show = (li) => {
+    if (li === current) return;
+    current = li;
+    steps.forEach((s) => s.classList.toggle("on", s === li));
+    const d = li.dataset;
+    const next = { pattern: d.pattern, color: d.color, value: d.value === undefined ? undefined : Number(d.value) };
+    if (d.colors) next.look = { colors: d.colors.split(",") };
+    whenDots(() => window.dots.set(vis, next));
+    if (cap) cap.textContent = d.cap || "";
+    if (count) count.textContent = `${String(steps.indexOf(li) + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
+  };
+  const io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) show(e.target); },
+    { rootMargin: "-45% 0px -45% 0px" });
+  steps.forEach((s) => io.observe(s));
+  show(steps[0]);
 }

@@ -35,7 +35,7 @@ footer.site{font-size:12px;border-top:0;background:var(--ink);color:#bdbdb6}foot
 .eyebrow::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 12px);opacity:.35}
 
 /* ------------------------------------------------------------ Opening (full film, then the title) */
-body.home .top{position:fixed;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
+body.home .top{position:absolute;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
 .opening{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--paper);color:var(--ink)}
 .reel{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);height:max(56.25vw,100svh);transform:translate(-50%,-50%)}
 .reel video,.reel .last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -135,8 +135,8 @@ main.prose strong{background:var(--yellow);padding:0 3px;font-weight:600}
 .top nav a,.top .links a{display:inline-flex;align-items:center;min-height:28px}@media (max-width:700px){.top nav{gap:2px 18px}.top nav a,.top .links a{min-height:32px}}
 
 /* ------------------------------------------------------------ Header with the app name (drops in letter by letter) */
-.top{position:sticky;top:0;z-index:50;padding-top:14px;padding-bottom:14px;transition:background-color .4s,box-shadow .4s}
-body.home .top{position:fixed;left:0;right:0}
+.top{position:relative;z-index:50;padding-top:14px;padding-bottom:14px}
+body.home .top{position:absolute;left:0;right:0}
 .top.solid{background:#e2e1da;box-shadow:0 0 0 100vmax #e2e1da;clip-path:inset(0 -100vmax -2px)}
 .top.solid::after{content:"";position:absolute;left:50%;bottom:-2px;width:100vw;transform:translateX(-50%);height:2px;background:#121212}
 .top nav{margin-right:auto}
@@ -154,3 +154,50 @@ body.home .top{position:fixed;left:0;right:0}
 .play-intro{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;border:0;cursor:pointer;width:120px;height:120px;border-radius:50%;
   font:24px/1 var(--px);text-transform:uppercase;padding-top:6px;color:#fff;background:#121212;box-shadow:6px 6px 0 #5f9a4c;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .play-intro:hover{transform:translate(-50%,-50%) scale(1.08)}.opening.blocked:not(.titled) .play-intro{display:block}
+
+/* Tall screens: show the whole film across the width (it is wide), centred on its own paper colour; covers follow the marks */
+@media (max-aspect-ratio:3/4){
+  .reel{width:100vw;height:56.25vw}
+  .skip-intro{left:calc(50% + .406 * 100vw);top:calc(50% + .333 * 56.25vw);right:auto;bottom:auto;transform:translate(-50%,-50%);width:48px}
+  .skip-intro:hover{transform:translate(-50%,-50%) scale(1.08)}
+  .mark-cover{display:grid;left:calc(50% + .460 * 100vw);top:calc(50% + .4375 * 56.25vw);width:34px}
+}
+
+:root{--story-bg:#fff;--story-accent:#3d6e2e;--story-page:#fff;--finale-bg:#121212;--finale-fg:#efeee8}
+/* ------------------------------------------------------------ Story: sticky Dots picture + narrative steps */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 80px;align-items:start;padding-top:110px}
+.story-head{grid-column:1/-1}
+.story-vis{position:sticky;top:18vh;display:grid;justify-items:center;gap:18px;padding:28px 0}
+.story-vis .frame{width:min(100%,380px);aspect-ratio:1;display:grid;place-items:center;border-radius:28px;background:var(--story-bg);border:2px solid var(--ink)}
+.story-count{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0}
+.story-cap{font:12px/1.5 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;text-align:center;min-height:3em;max-width:30ch;margin:0}
+.story-steps{list-style:none;margin:0;padding:0}
+.story-steps li{min-height:58vh;display:flex;flex-direction:column;justify-content:center;color:#6b6b6b;transition:color .5s var(--out)}
+.story-steps li .when{color:#6b6b6b;transition:color .5s}
+.story-steps li.on{color:var(--ink)}.story-steps li.on .when{color:var(--story-accent)}
+.story-steps .when{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;margin:0 0 14px}
+.story-steps h3{font:24px/1.25 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;margin:0 0 14px;-webkit-font-smoothing:none}
+.story-steps p{margin:0;max-width:42ch;font-size:15.5px}
+@media (max-width:860px){
+  .story{grid-template-columns:1fr;gap:0}
+  .story-vis{top:0;z-index:2;background:var(--story-page);padding:12px 0 10px;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:6px 14px}
+  .story-vis .frame{width:96px;border-radius:18px;grid-row:span 2}
+  .story-cap{text-align:left;min-height:0}
+  .story-steps li{min-height:46vh}
+  .story-steps h3{font-size:12px;line-height:1.6}
+}
+
+
+/* ------------------------------------------------------------ Finale: a quiet Dots field with the name over it */
+.finale{position:relative;overflow:hidden;display:grid;place-items:center;min-height:72vh;margin-top:120px;background:var(--finale-bg);color:var(--finale-fg)}
+.finale .field{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9;pointer-events:none}
+.finale .name{position:relative;z-index:1;text-align:center;margin:0;font:96px/1.1 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.2em;-webkit-font-smoothing:none;
+  padding:18px 28px 10px;background:var(--finale-bg);box-shadow:0 0 0 2px var(--finale-fg)}
+.finale .sub{position:relative;z-index:1;margin:18px 0 0;font:12px/1.6 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;text-align:center;background:var(--finale-bg);padding:6px 12px 4px}
+.finale .inner{position:relative;z-index:1;display:grid;justify-items:center;padding:60px 16px}
+@media (max-width:900px){.finale .name{font-size:48px}}@media (max-width:480px){.finale .name{font-size:24px;padding:12px 16px 6px}}
+
+/* Phones: one calm row of links that scrolls sideways instead of wrapping over the opening */
+@media (max-width:700px){.top{flex-wrap:nowrap;gap:12px;align-items:center}.top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:0;min-width:0;flex:1}.top nav::-webkit-scrollbar{display:none}.top .links{display:none}.brand{margin-right:6px;flex:none}}
+
+.finale .sub{color:var(--finale-fg);max-width:none;font-size:12px}body.home main{padding-bottom:0}body.home .finale{margin-bottom:0}
