@@ -22,7 +22,7 @@ const cases = execFileSync("uv", ["run", "python", "-c", "import json,runpy;prin
 writeFileSync(join(out, "cases.json"), cases.trim());
 
 const site = {
-  name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", repo: "https://github.com/Aditya-Sarna/dpi-boundary-bench", color: "#0e7c66",
+  brandIcon: '<span data-dots data-pattern="scan" data-lattice="square" data-size="20" data-color="#121212"></span>', name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", repo: "https://github.com/Aditya-Sarna/dpi-boundary-bench", color: "#0e7c66",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 16 cases" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
   footer: "DPI Boundary Bench · Free and open source (Apache-2.0) · Made-up data only. The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
@@ -47,6 +47,7 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 <img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
 </div>
 <span class="mark-cover" aria-hidden="true">${D("radar", { size: 30, color: "#121212" })}</span>
+<button class="play-intro" type="button" aria-label="Play the intro film">Play</button>
 <button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 56, color: "#d0402f" })}<span class="t">SKIP</span></button>
 <div class="title">
 <h1 id="opening-h" class="mega" aria-label="DPI Boundary Bench">${word("DPI", "w1")}${word("BOUNDARY BENCH", "w2")}</h1>

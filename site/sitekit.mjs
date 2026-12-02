@@ -133,7 +133,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><nav aria-label="${esc(site.name)}">${nav}</nav><span class="links">${site.repo ? githubLink(site.repo) : ""}${site.hub === false ? "" : `<a class="back" href="${HUB}">← All work</a>`}</span></header>
+<header class="top"><a class="brand" href="/" aria-label="${esc(site.name)} home"><span class="brand-ic" aria-hidden="true">${site.brandIcon ?? ""}</span><span class="brand-t">${esc(site.name)}</span></a><nav aria-label="${esc(site.name)}">${nav}</nav><span class="links">${site.repo ? githubLink(site.repo) : ""}${site.hub === false ? "" : `<a class="back" href="${HUB}">← All work</a>`}</span></header>
 ${lead}
 <main id="main"${prose ? ' class="prose"' : ""}>
 ${body}

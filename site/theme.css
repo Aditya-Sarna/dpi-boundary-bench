@@ -35,7 +35,7 @@ footer.site{font-size:12px;border-top:0;background:var(--ink);color:#bdbdb6}foot
 .eyebrow::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 12px);opacity:.35}
 
 /* ------------------------------------------------------------ Opening (full film, then the title) */
-body.home .top{position:absolute;inset:0 0 auto;z-index:5;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
+body.home .top{position:fixed;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
 .opening{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--paper);color:var(--ink)}
 .reel{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);height:max(56.25vw,100svh);transform:translate(-50%,-50%)}
 .reel video,.reel .last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -78,7 +78,7 @@ body.home:not(.titled) .top{animation:up .8s var(--out) 11s backwards}
 .opening.titled :is(.skip-intro,.mark-cover){opacity:0;pointer-events:none}
 body.home.intro .top{opacity:0;pointer-events:none}body.home .top{transition:opacity .8s var(--out) .8s}
 @keyframes rise{to{opacity:1;transform:none}}@keyframes fadeout{to{opacity:0;visibility:hidden}}@keyframes ghost{to{opacity:.14;transform:none}}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.reel video{display:none}.reel .last{opacity:.14!important;transform:none}.mega span span,.kicker,.title .cta,.lenses,.corner{opacity:1!important;transform:none!important;animation:none!important}.skip-intro{display:none}.mark-cover{display:none}body.home .top{animation:none;opacity:1}}
+
 
 /* ------------------------------------------------------------ Sections */
 .bleed{margin-inline:calc(50% - 50vw);padding-inline:max(24px,calc(50vw - 620px))}
@@ -133,3 +133,24 @@ main.prose strong{background:var(--yellow);padding:0 3px;font-weight:600}
 
 /* Comfortable tap targets for the small pixel nav */
 .top nav a,.top .links a{display:inline-flex;align-items:center;min-height:28px}@media (max-width:700px){.top nav{gap:2px 18px}.top nav a,.top .links a{min-height:32px}}
+
+/* ------------------------------------------------------------ Header with the app name (drops in letter by letter) */
+.top{position:sticky;top:0;z-index:50;padding-top:14px;padding-bottom:14px;transition:background-color .4s,box-shadow .4s}
+body.home .top{position:fixed;left:0;right:0}
+.top.solid{background:#e2e1da;box-shadow:0 0 0 100vmax #e2e1da;clip-path:inset(0 -100vmax -2px)}
+.top.solid::after{content:"";position:absolute;left:50%;bottom:-2px;width:100vw;transform:translateX(-50%);height:2px;background:#121212}
+.top nav{margin-right:auto}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-right:32px;min-height:32px}
+.brand-t{display:inline-flex;white-space:nowrap;font:24px/1 var(--px);text-transform:uppercase;letter-spacing:0;padding-top:4px;-webkit-font-smoothing:none}
+.brand-t .bl{display:inline-block;opacity:0;transform:translateY(-150%) rotate(-14deg)}
+.top.named .brand-t .bl{animation:brand-drop .75s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes brand-drop{0%{opacity:0;transform:translateY(-150%) rotate(-14deg)}55%{opacity:1}75%{transform:translateY(8%) rotate(2deg)}100%{opacity:1;transform:none}}
+.brand-ic{display:inline-grid;place-items:center;width:20px;height:20px;opacity:0;transform:scale(.3) rotate(-90deg)}
+.top.named .brand-ic{opacity:1;transform:none;transition:opacity .4s .25s,transform .7s cubic-bezier(.34,1.56,.64,1) .25s}
+.brand:hover .brand-t{color:#b3301f}
+@media (max-width:900px){.brand-t{font-size:12px;padding-top:3px}.brand{margin-right:18px}}
+@media (prefers-reduced-motion:reduce){.brand-t .bl,.brand-ic{opacity:1!important;transform:none!important;animation:none!important}}
+/* If the browser blocks autoplay, a big PLAY button appears instead of skipping the film */
+.play-intro{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;border:0;cursor:pointer;width:120px;height:120px;border-radius:50%;
+  font:24px/1 var(--px);text-transform:uppercase;padding-top:6px;color:#fff;background:#121212;box-shadow:6px 6px 0 #5f9a4c;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.play-intro:hover{transform:translate(-50%,-50%) scale(1.08)}.opening.blocked:not(.titled) .play-intro{display:block}
