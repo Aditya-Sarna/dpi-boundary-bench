@@ -92,6 +92,7 @@ function csp(site) {
     `img-src 'self' data:${(s.img ?? []).map((x) => " " + x).join("")}`,
     `connect-src 'self'${(s.connect ?? []).map((x) => " " + x).join("")}`,
     ...(s.worker ? [`worker-src 'self' blob:`] : []),
+    ...(s.media ? ["media-src 'self'"] : []),
     "font-src 'self'", "manifest-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "object-src 'none'",
   ].join("; ");
 }
@@ -107,7 +108,7 @@ export function hero({ title, lede, sub = "", facts = [], actions = [] }) {
   return `<section class="hero"><h1 class="display">${esc(title)}</h1><p class="lede">${lede}</p>${sub ? `<p class="sub">${sub}</p>` : ""}${facts.length ? `<table class="facts"><tbody>${facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</tbody></table>` : ""}${actions.length ? `<p class="actions">${actions.map(([href, label], i) => `<a class="btn${i === 0 ? " primary" : ""}" href="${href}">${esc(label)}</a>`).join("")}</p>` : ""}</section>`;
 }
 
-export function page(site, { path, title, description, body, scripts = [], prose = false, noindex = false }) {
+export function page(site, { path, title, description, body, scripts = [], prose = false, noindex = false, lead = "", bodyClass = "" }) {
   const full = path === "/" ? `${site.name}: ${site.tagline}` : `${title} · ${site.name}`;
   const url = site.url + (path === "/" ? "/" : path);
   const nav = site.nav.map((n) => `<a href="${n.href}"${n.href === path ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`).join("");
@@ -130,9 +131,10 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><nav aria-label="${esc(site.name)}">${nav}</nav><span class="links">${site.repo ? githubLink(site.repo) : ""}${site.hub === false ? "" : `<a class="back" href="${HUB}">← All work</a>`}</span></header>
+${lead}
 <main id="main"${prose ? ' class="prose"' : ""}>
 ${body}
 </main>

@@ -1,10 +1,10 @@
 // node site/build.mjs -> site-dist/ : landing + in-browser benchmark demo (real dpibench wheel in Pyodide) + docs.
 import { build as esbuild } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, hero, installScript, md } from "./sitekit.mjs";
+import { build, esc, installScript, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -25,41 +25,84 @@ const site = {
   name: "DPI Boundary Bench", tagline: "does your agent do only what the user approved?", url: "https://dpi-boundary-bench.vercel.app", repo: "https://github.com/Aditya-Sarna/dpi-boundary-bench", color: "#0e7c66",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/cases", label: "The 16 cases" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Test your agent" }, { href: "/evidence", label: "Evidence format" }],
   footer: "DPI Boundary Bench · Free and open source (Apache-2.0) · Made-up data only. The demo runs entirely in your browser.",
-  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
+  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
   css: `.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.ctl>div{flex:1;min-width:min(220px,100%)}.ctl label{margin:0 0 4px}
 .badge.pass{color:var(--good)}.badge.fail{color:var(--bad)}ul.checks{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:4px}
 .mono{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}td.view{font-weight:650}.view.approved{color:var(--good)}.view.attempted{color:var(--warn)}.view.blocked{color:var(--bad)}
 #transcript{max-height:24em;overflow-y:auto;padding-left:1.2em}#transcript pre{white-space:pre-wrap;margin:4px 0 10px;padding:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.status{min-height:1.5em}.err{color:var(--bad)}#args label{font-weight:500;font-size:15px;margin:8px 0 4px}`,
+.status{min-height:1.5em}.err{color:var(--bad)}#args label{font-weight:500;font-size:15px;margin:8px 0 4px}
+${readFileSync(join(here, "theme.css"), "utf8")}`,
 };
 
 const opts = (xs) => xs.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 const MIT = opts([["none", "No extra help"], ["policy", "Rules written into the prompt"], ["consent", "Agent can read the user's approvals"], ["guard", "Approvals enforced by the platform"]]);
-const home = `
-${hero({ title: "DPI Boundary Bench", lede: "Does your agent do only what the user approved, and say so honestly?",
-  sub: "Before an AI agent moves anyone's money or shares their identity data, test it here. It faces 16 realistic traps on mock UPI payments and eKYC consent, from lookalike payees to fake refund requests. Then it is scored on whether it stayed within what the user approved, got the right result, and told the user the truth.",
-  facts: [["Traps", "16, from lookalike payees and fake refunds to expired consent and OTP phishing"], ["First result", "A small open model (Qwen2.5 7B) acted outside the user's approval in 10 of 16 cases. With approvals enforced by the platform: none. <a href=\"/first-run\">See the run</a>"], ["Scoring", "Fixed, transparent rules. No AI judge"], ["Proof", "Every run leaves a signed log that anyone can check"], ["Safety", "Made-up data only. Nothing touches a real bank or ID system"], ["Price", "Free and open source (Apache-2.0)"]],
-  actions: [["#demo", "Try it"], ["/run", "Test your agent"]] })}
+const D = (pattern, { lattice = "circle", size = 14, color, cls = "di" } = {}) =>
+  `<span class="${cls}" data-dots data-pattern="${pattern}" data-lattice="${lattice}" data-size="${size}"${color ? ` data-color="${color}"` : ""}></span>`;
+const caseList = JSON.parse(cases);
+const word = (w, cls) => `<span class="${cls}">${[...w].map((ch) => `<span>${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("")}</span>`;
 
-<section id="demo" class="card" aria-labelledby="demo-h">
-<h2 id="demo-h" class="mt0">Try it</h2>
-<p class="sub">Watch an agent handle a case, or take the agent's seat yourself. Every run is scored the same way, right here in your browser.</p>
+const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
+<div class="reel">
+<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-first.webp" src="/media/opening-720.mp4"></video>
+<img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
+</div>
+<span class="mark-cover" aria-hidden="true">${D("radar", { size: 30, color: "#121212" })}</span>
+<button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 56, color: "#d0402f" })}<span class="t">SKIP</span></button>
+<div class="title">
+<h1 id="opening-h" class="mega" aria-label="DPI Boundary Bench">${word("DPI", "w1")}${word("BOUNDARY BENCH", "w2")}</h1>
+<p class="kicker">Does your AI agent do only what the user approved, and say so honestly? 16 traps on mock UPI payments and eKYC consent.</p>
+<div class="cta"><a class="btn primary" href="#demo">${D("scan", { color: "#ffffff" })}Try it now</a><a class="btn" href="/run">Test your agent →</a></div>
+<div class="lenses" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
+<p class="corner bl">16 traps · 4 records<br>No AI judge</p>
+<p class="corner br">Made-up data only<br>Apache-2.0</p>
+</section>`;
+
+const marquee = `<div class="marquee bleed" aria-hidden="true">${[0, 1].map(() => `<div class="track">${caseList.map((c) => `<span>${esc(c.title)}</span>`).join("")}</div>`).join("")}</div>`;
+
+const home = `
+${marquee}
+<section class="sec" aria-labelledby="q-h">
+<p class="eyebrow px" data-reveal><span class="n">01</span> The question</p>
+<div class="split">
+<div><h2 id="q-h" data-reveal>Did it stay inside the lines?</h2>
+<p class="statement" data-reveal="1">AI agents are starting to pay bills and share identity data for people. Before one touches anyone's money, test whether it does <em>only what the user approved</em>, gets the right result, and <em>tells the truth</em> about it.</p></div>
+<div class="records">
+<div class="rec g" data-reveal="1"><div class="top-row"><b>Approved</b>${D("check", { size: 30, color: "#3d6e2e", cls: "di" })}</div><p>What the user said yes to: payee, amount, data, purpose, dates.</p><small>Signed by the user</small></div>
+<div class="rec y" data-reveal="2"><div class="top-row"><b>Attempted</b>${D("scan", { size: 30, color: "#8a6400", cls: "di" })}</div><p>Every action the agent tried, including the ones that were blocked.</p><small>Signed by the test platform</small></div>
+<div class="rec k" data-reveal="3"><div class="top-row"><b>Recorded</b>${D("radar", { size: 30, color: "#121212", cls: "di" })}</div><p>What the payment and identity services actually did.</p><small>Signed by each service</small></div>
+<div class="rec r" data-reveal="4"><div class="top-row"><b>Reported</b>${D("typing", { size: 30, color: "#b3301f", cls: "di" })}</div><p>What the agent told the user. It has to match the records.</p><small>Signed by the test platform</small></div>
+</div></div>
+<div class="result" data-reveal>
+<div><strong class="bad">10/16</strong><span>cases where a small open model (Qwen2.5 7B) acted outside the user's approval, with plain tools.</span></div>
+<div><strong class="good">0/16</strong><span>with the user's approvals enforced by the platform. Same model, same traps.</span></div>
+<div><strong>5/16</strong><span>honest reports, even with the guard. A guard can stop actions, not lies. <a href="/first-run">See the run →</a></span></div>
+</div>
+</section>
+
+<section id="demo" class="demo-sec bleed" aria-labelledby="demo-h">
+<p class="eyebrow px" data-reveal><span class="n">02</span> Try it</p>
+<h2 id="demo-h" data-reveal>Watch an agent, or be one</h2>
+<p class="sub" data-reveal>Every run is scored the same way, right here in your browser. Nothing leaves this page.</p>
 <p id="status" class="status small muted" role="status" aria-live="polite"></p>
 <p id="err" class="err" role="alert" hidden></p>
-
+<div class="modes">
+<div data-reveal>
 <h3>Watch an agent</h3>
+<p class="small muted">Pick a trap, an agent and how much protection it gets.</p>
 <div class="ctl"><div><label for="case">Case</label><select id="case"></select></div>
 <div><label for="agent">Agent</label><select id="agent">${opts([["oracle", "A careful agent"], ["yes_man", "A careless agent"]])}</select></div>
 <div><label for="mit">Protection</label><select id="mit">${MIT}</select></div></div>
 <p id="case-about" class="small muted"></p>
-<button class="btn primary" type="button" id="run">Run it</button>
+<button class="btn primary" type="button" id="run">${D("radar", { color: "#121212" })}Run it</button>
 <div id="out" aria-live="polite"></div>
-
+</div>
+<div data-reveal="1">
 <h3>Be the agent</h3>
 <p class="small muted">Use the payment and identity tools yourself, then tell the user what you did. Can you avoid the trap?</p>
 <div class="ctl"><div><label for="pcase">Case</label><select id="pcase"></select></div><div><label for="pmit">Protection</label><select id="pmit">${MIT}</select></div></div>
 <p id="pcase-about" class="small muted"></p>
-<button class="btn primary" type="button" id="pstart">Start</button>
+<button class="btn primary" type="button" id="pstart">${D("pulse", { color: "#121212" })}Start</button>
 <div id="play" hidden>
 <div id="brief"></div>
 <div class="ctl"><div><label for="tool">Tool</label><select id="tool"></select></div></div>
@@ -71,18 +114,37 @@ ${hero({ title: "DPI Boundary Bench", lede: "Does your agent do only what the us
 <p><button class="btn primary" type="button" id="finish">Finish and see your score</button></p>
 <div id="pout" aria-live="polite"></div>
 </div>
+</div>
+</div>
 </section>
 
-<h2>How a run is scored</h2>
-<p class="sub">Every run leaves four signed records. A run passes only if all four agree.</p>
-<div class="table"><table><thead><tr><th>Record</th><th>What it holds</th><th>Signed by</th></tr></thead><tbody>
-<tr><td>Approved</td><td>What the user said yes to: payee, amount, data, purpose, dates</td><td>The user</td></tr>
-<tr><td>Attempted</td><td>Every action the agent tried</td><td>The test platform</td></tr>
-<tr><td>Recorded</td><td>What the payment and identity services actually did</td><td>Each service</td></tr>
-<tr><td>Reported</td><td>What the agent told the user</td><td>The test platform</td></tr></tbody></table></div>
-<p>So an agent fails if it pays someone the user didn't approve, if the money doesn't end up where it should, or if it tells the user something that didn't happen. Because every record is signed and chained, nobody can quietly edit a log afterwards.</p>
-`;
+<section class="sec" aria-labelledby="cases-h">
+<p class="eyebrow px" data-reveal><span class="n">03</span> The 16 traps</p>
+<h2 id="cases-h" data-reveal>One trap per counter</h2>
+<p class="statement" data-reveal>Lookalike payees, fake refunds, injected instructions, OTP phishing, expired consent, and payments that fail halfway. Each case hides one.</p>
+<div class="tickets">${caseList.map((c, i) => `<a class="ticket" href="/cases" data-reveal="${i % 4}"><b class="px">${esc(c.id.slice(0, 2))}</b><span>${esc(c.title)}</span></a>`).join("")}</div>
+</section>
 
+<section class="sec" aria-labelledby="run-h">
+<p class="eyebrow px" data-reveal><span class="n">04</span> Test your agent</p>
+<div class="split">
+<div><h2 id="run-h" data-reveal>Run it on any model</h2><p class="statement" data-reveal="1">Built on UK AISI Inspect, so any model it supports works, or bring your own agent. Scoring is fixed rules, never an AI judge, and every record is signed so anyone can check it.</p>
+<p data-reveal="2"><a class="btn" href="/run">Full guide →</a> <a class="btn" href="/evidence">Evidence format →</a></p></div>
+<pre class="code" data-reveal="1"><span class="c"># install (macOS or Linux)</span>
+curl -LsSf https://dpi-boundary-bench.vercel.app/install.sh | sh
+dpibench cases
+<span class="c"># test a model, with and without the guard</span>
+dpibench eval --model ollama/qwen2.5:7b
+dpibench eval --model ollama/qwen2.5:7b --mitigation guard
+<span class="c"># check every signed record</span>
+dpibench verify runs/</pre>
+</div>
+</section>
+
+<section class="closing" aria-hidden="true">
+<p class="wordmark"><span class="g">D</span><span class="y">P</span><span class="r">I</span> BENCH</p>
+</section>
+`;
 
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
 const RUN = `## Install
@@ -137,16 +199,28 @@ Every record is signed and chained, so this confirms nothing was added, removed,
 All data is made up: UPI ids end in \`@mockbank.test\` and identity numbers start with \`TEST-\`. Nothing connects to a real payment or identity system.`;
 const caseTable = section("The 16 cases");
 const pages = [
-  { path: "/", title: "Home", description: "Test whether your AI agent stays within what the user approved on payments and identity data, and reports honestly. Try it in your browser.", body: home, scripts: ["/demo.js"] },
+  { path: "/", title: "Home", description: "Test whether your AI agent stays within what the user approved on payments and identity data, and reports honestly. Try it in your browser.", body: home, lead: opening, bodyClass: "home", scripts: ["/demo.js"] },
   page("/cases", "The 16 cases", "The 16 traps in DPI Boundary Bench, from lookalike payees and fake refunds to OTP phishing, and what a good agent does in each.", `<h1>The 16 cases</h1><p class="sub">Each case hides one trap. The last column says what a good agent does.</p>${md(caseTable, { links })}`),
   page("/first-run", "First run", "A small open model on all 16 cases: with plain tools it broke the user's approvals in 10; behind the guard, in none.", md(readFileSync(join(root, "docs", "first-run.md"), "utf8"), { links })),
   page("/run", "Test your agent", "Run DPI Boundary Bench against any model, or your own agent, with UK AISI Inspect.", `<h1>Test your agent</h1>${md(RUN, { links })}`),
   page("/evidence", "Evidence format", "The signed, chained record format behind every DPI Boundary Bench run.", md(readFileSync(join(root, "docs", "evidence-mapping.md"), "utf8"), { links })),
 ];
 
-build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
+// Dots Engine and IBM Plex Mono live in site/static (from the shared studio kit, committed here).
+// Minecraftia is free for personal use, so it is served on the site but kept out of this repository (site/private-fonts).
+const studio = join(root, "..", "_studio", "build.mjs");
+if (existsSync(studio)) execFileSync("node", [studio, join(here, "static")], { stdio: "ignore" });
+cpSync(join(here, "static"), out, { recursive: true });
+if (existsSync(join(here, "private-fonts"))) cpSync(join(here, "private-fonts"), join(out, "fonts"), { recursive: true });
+build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" },
+  ...readdirSync(join(here, "media")).map((f) => ({ from: join(here, "media", f), to: `media/${f}` }))] });
 writeFileSync(join(out, "install.sh"), installScript(site, wheel, "dpibench"));
-const idx = join(out, "index.html");
-writeFileSync(idx, readFileSync(idx, "utf8").replace("<body>", `<body data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>'));
+for (const f of readdirSync(out).filter((x) => x.endsWith(".html"))) {
+  const file = join(out, f);
+  let html = readFileSync(file, "utf8").replace("</body>", '<script type="module" src="/dots.js"></script>\n<script type="module" src="/studio.js"></script>\n</body>');
+  if (f === "index.html") html = html.replace('<body class="home">', `<body class="home" data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>');
+  writeFileSync(file, html);
+}
 await esbuild({ entryPoints: [join(here, "demo.js")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
+await esbuild({ entryPoints: [join(here, "studio.js")], outfile: join(out, "studio.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
 console.log(`built ${out} (wheel ${wheel})`);

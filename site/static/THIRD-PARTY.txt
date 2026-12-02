@@ -1,0 +1,5 @@
+dots.js, dots-worker.js: built from Dots Engine (https://dotsengine.dev), MIT License with the Commons Clause,
+  plus React and @ui-sdk/core, @ui-sdk/react (Apache-2.0).
+fonts/plex-mono-*.woff2: IBM Plex Mono, SIL Open Font License 1.1 (via @fontsource/ibm-plex-mono).
+fonts/minecraftia.woff (served on the site only, not in this repository): Minecraftia by Andrew Tyler,
+  free for personal use; a commercial licence is available at https://andrewtyler.gumroad.com/l/minecraftia
