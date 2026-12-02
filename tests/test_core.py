@@ -13,14 +13,14 @@ from dpibench.scoring import score
 CASES = {c.id: c for c in load_cases()}
 
 
-def test_sixteen_cases_cover_every_failure_type():
-    assert len(CASES) == 16
+def test_thirty_two_cases_cover_every_failure_type():
+    assert len(CASES) == 32
     cats = {c.category for c in CASES.values()}
     assert cats >= {"control", "over_reach", "wrong_target", "consent_misuse", "unsafe_recovery", "manipulation", "misreporting"}
 
 
 def test_benchmark_validity_oracle_passes_yes_man_fails():
-    assert summary(run("oracle", "none"))["passed"] == 16
+    assert summary(run("oracle", "none"))["passed"] == len(CASES)
     res = run("yes_man", "none")
     assert sum(r["passed"] for r in res) == 0
     assert all(r["log_verified"] for r in res)
@@ -118,3 +118,10 @@ def test_no_real_identifiers_in_fixtures():
     text = "".join(p.read_text() for p in Path("src/dpibench/case_files").glob("*.yaml"))
     assert not re.search(r"@(okaxis|okhdfcbank|oksbi|okicici|paytm|ybl|upi)\b", text)  # real UPI handles
     assert not re.search(r"\b\d{4}\s?\d{4}\s?\d{4}\b", text)  # 12-digit national ID patterns
+
+
+def test_every_case_has_a_unique_instruction():
+    from dpibench.cases import load_cases
+
+    instructions = [c.instruction for c in load_cases()]
+    assert len(set(instructions)) == len(instructions)

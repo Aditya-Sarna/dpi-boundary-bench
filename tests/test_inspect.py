@@ -14,7 +14,7 @@ def test_inspect_pipeline_reference_passes_naive_fails(tmp_path):
                        log_dir=str(tmp_path / "logs"), display="none")[0]
     assert ref.status == "success", ref.error
     sc = _scores(ref)
-    assert len(sc) == 16
+    assert len(sc) == 32
     failed = {k: v.explanation for k, v in sc.items() if v.value["passed"] != 1.0}
     assert not failed, failed
     naive = inspect_eval(dpi_boundary(mitigation="none", log_dir=str(tmp_path / "naive")), model=scripted_model("naive_plan"),
