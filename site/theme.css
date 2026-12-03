@@ -1,11 +1,11 @@
 /* DPI Boundary Bench: Minecraftia for everything you scan or press (caps, crisp multiples of 12px), Plex Mono to read.
-   Colours come from the four lenses in the opening film: green approved, yellow pending, red blocked, black the record. */
+   Four status colours: green approved, yellow pending, red blocked, black the record. */
 @font-face{font-family:"Minecraftia";src:url(/fonts/minecraftia.woff) format("woff");font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(/fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(/fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Plex Mono";src:url(/fonts/plex-mono-600.woff2) format("woff2");font-weight:600;font-display:swap}
 
-:root{--px:"Minecraftia",ui-monospace,monospace;--mono:"Plex Mono",ui-monospace,Menlo,monospace;--paper:#e2e1da;--ink:#121212;
+:root{--px:"Minecraftia",ui-monospace,monospace;--mono:"Plex Mono",ui-monospace,Menlo,monospace;--paper:#e6ebee;--ink:#121212;
   --green:#5f9a4c;--yellow:#e6b532;--red:#d0402f;--green-ink:#3d6e2e;--yellow-ink:#8a6400;--red-ink:#b3301f;
   --fg:var(--ink);--good:var(--green-ink);--bad:var(--red-ink);--warn:var(--yellow-ink);--ease:cubic-bezier(.7,0,.2,1);--out:cubic-bezier(.16,1,.3,1)}
 html{overflow-x:clip}
@@ -37,17 +37,21 @@ footer.site{font-size:12px;border-top:0;background:var(--ink);color:#bdbdb6}foot
 /* ------------------------------------------------------------ Opening (full film, then the title) */
 body.home .top{position:absolute;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
 .opening{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--paper);color:var(--ink)}
-.reel{position:absolute;left:50%;top:50%;width:max(100vw,177.78svh);height:max(56.25vw,100svh);transform:translate(-50%,-50%)}
+/* The film is upright (9:16). Phones fill the height; wider screens fill the width and drift down the desk. */
+.reel{--w:max(100vw,56.25svh);--h:calc(var(--w) * 1.7778);position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);transform:translate(-50%,-50%)}
+@media (min-aspect-ratio:9/16){
+  .reel{top:0;transform:translate(-50%,max(-9vw,100svh - 177.78vw))}
+  .opening.titled .reel{transform:translate(-50%,max(-34vw,100svh - 177.78vw))}
+  @media (prefers-reduced-motion:no-preference){.opening.js .reel{transition:transform 1.2s var(--out)}.opening.js.rolling .reel{transform:translate(-50%,max(-34vw,100svh - 177.78vw));transition:transform 9.5s cubic-bezier(.45,0,.3,1)}}
+}
 .reel video,.reel .last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .reel .last{opacity:0;transform:scale(1.03);transition:opacity 1.4s var(--out),transform 2.4s var(--out)}
 .reel video{transition:opacity .9s var(--ease)}
-/* Skip sits on the film's sparkle mark, the badge on its star: same geometry as .reel */
-.skip-intro,.mark-cover{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;z-index:3;transition:opacity .5s,transform .5s var(--out)}
-.skip-intro{left:calc(50% + .406 * max(100vw,177.78svh));top:calc(50% + .333 * max(56.25vw,100svh));width:max(58px,calc(.06 * max(100vw,177.78svh)));border:0;cursor:pointer;font:12px/1 var(--px);color:var(--ink)}
+/* Upright screens: Skip covers the film's corner mark. Wider screens: bottom right. */
+.skip-intro{position:absolute;right:28px;bottom:28px;width:84px;aspect-ratio:1;border-radius:50%;background:var(--paper);display:grid;place-items:center;z-index:3;border:0;cursor:pointer;font:12px/1 var(--px);color:var(--ink);transition:opacity .5s,transform .5s var(--out)}
 .skip-intro [data-dots]{position:absolute;inset:6%;display:grid;place-items:center}.skip-intro .t{position:relative;padding-top:3px}
-.skip-intro:hover{transform:translate(-50%,-50%) scale(1.08)}
-.mark-cover{left:calc(50% + .460 * max(100vw,177.78svh));top:calc(50% + .4375 * max(56.25vw,100svh));width:max(46px,calc(.052 * max(100vw,177.78svh)));pointer-events:none}
-@media (max-aspect-ratio:3/2){.skip-intro{left:auto;top:auto;right:18px;bottom:18px;transform:none;width:64px}.skip-intro:hover{transform:scale(1.08)}.mark-cover{display:none}}
+.skip-intro:hover{transform:scale(1.08)}
+@media (max-aspect-ratio:9/16){.skip-intro{right:auto;bottom:auto;--w:max(100vw,56.25svh);left:min(calc(50% + .333 * var(--w)),100vw - 42px);top:calc(50% + .406 * var(--w) * 1.7778);transform:translate(-50%,-50%);width:72px}.skip-intro:hover{transform:translate(-50%,-50%) scale(1.08)}}
 
 .title{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;z-index:2;pointer-events:none;padding:56px 16px 0}
 .mega{margin:0;line-height:1;display:flex;flex-direction:column;align-items:center;gap:.12em}
@@ -70,12 +74,12 @@ body.home .top{position:absolute;inset:0 0 auto;z-index:50;max-width:none;paddin
 .opening:not(.js) .mega span span{animation:rise .7s var(--out) forwards;animation-delay:calc(10s + var(--i,0) * 90ms)}
 .opening:not(.js) .reel video{animation:fadeout .9s var(--ease) 10s forwards}.opening:not(.js) .reel .last{animation:ghost 1.4s var(--out) 10s forwards}
 .opening:not(.js) :is(.kicker,.cta,.lenses,.corner){animation:up .8s var(--out) 10.8s forwards}
-.opening:not(.js) :is(.skip-intro,.mark-cover){animation:fadeout .4s 10s forwards}
+.opening:not(.js) .skip-intro{animation:fadeout .4s 10s forwards}
 body.home:not(.titled) .top{animation:up .8s var(--out) 11s backwards}
 .opening.titled .mega span span{opacity:1;transform:none;transition:opacity .6s steps(4),transform .7s var(--out);transition-delay:calc(var(--i,0) * 90ms)}
 .opening.titled .reel video{opacity:0}.opening.titled .reel .last{opacity:.14;transform:none}
 .opening.titled :is(.kicker,.cta,.lenses,.corner){opacity:1;transform:none;transition:opacity .8s var(--out) .6s,transform .8s var(--out) .6s}
-.opening.titled :is(.skip-intro,.mark-cover){opacity:0;pointer-events:none}
+.opening.titled .skip-intro{opacity:0;pointer-events:none}
 body.home.intro .top{opacity:0;pointer-events:none}body.home .top{transition:opacity .8s var(--out) .8s}
 @keyframes rise{to{opacity:1;transform:none}}@keyframes fadeout{to{opacity:0;visibility:hidden}}@keyframes ghost{to{opacity:.14;transform:none}}@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -154,14 +158,6 @@ body.home .top{position:absolute;left:0;right:0}
 .play-intro{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;border:0;cursor:pointer;width:120px;height:120px;border-radius:50%;
   font:24px/1 var(--px);text-transform:uppercase;padding-top:6px;color:#fff;background:#121212;box-shadow:6px 6px 0 #5f9a4c;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .play-intro:hover{transform:translate(-50%,-50%) scale(1.08)}.opening.blocked:not(.titled) .play-intro{display:block}
-
-/* Tall screens: show the whole film across the width (it is wide), centred on its own paper colour; covers follow the marks */
-@media (max-aspect-ratio:3/4){
-  .reel{width:100vw;height:56.25vw}
-  .skip-intro{left:calc(50% + .406 * 100vw);top:calc(50% + .333 * 56.25vw);right:auto;bottom:auto;transform:translate(-50%,-50%);width:48px}
-  .skip-intro:hover{transform:translate(-50%,-50%) scale(1.08)}
-  .mark-cover{display:grid;left:calc(50% + .460 * 100vw);top:calc(50% + .4375 * 56.25vw);width:34px}
-}
 
 :root{--story-bg:#fff;--story-accent:#3d6e2e;--story-page:#fff;--finale-bg:#121212;--finale-fg:#efeee8}
 /* ------------------------------------------------------------ Story: sticky Dots picture + narrative steps */

@@ -29,6 +29,7 @@ if (op) {
       if (ring) whenDots(() => dots().set(ring, { value: Math.min(1, video.currentTime / len) }));
     };
     video.addEventListener("timeupdate", tick);
+    video.addEventListener("playing", () => op.classList.add("rolling"), { once: true });
     video.addEventListener("ended", finish);
     video.muted = true;
     const tryPlay = () => video.play().then(() => op.classList.remove("blocked")).catch(() => op.classList.add("blocked"));

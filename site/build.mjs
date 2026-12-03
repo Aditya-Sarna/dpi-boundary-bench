@@ -43,10 +43,9 @@ const word = (w, cls) => `<span class="${cls}">${[...w].map((ch) => `<span>${ch 
 
 const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
 <div class="reel">
-<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-first.webp" src="/media/opening-720.mp4"></video>
-<img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
+<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-desk-first.webp" src="/media/opening-desk.mp4"></video>
+<img class="last" src="/media/opening-desk-last.webp" alt="" width="720" height="1280" fetchpriority="high">
 </div>
-<span class="mark-cover" aria-hidden="true">${D("radar", { size: 30, color: "#121212" })}</span>
 <button class="play-intro" type="button" aria-label="Play the intro film">Play</button>
 <button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 56, color: "#d0402f" })}<span class="t">SKIP</span></button>
 <div class="title">
@@ -226,7 +225,7 @@ if (existsSync(studio)) execFileSync("node", [studio, join(here, "static")], { s
 cpSync(join(here, "static"), out, { recursive: true });
 if (existsSync(join(here, "private-fonts"))) cpSync(join(here, "private-fonts"), join(out, "fonts"), { recursive: true });
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" },
-  ...readdirSync(join(here, "media")).map((f) => ({ from: join(here, "media", f), to: `media/${f}` }))] });
+  ...readdirSync(join(here, "media")).filter((f) => f.startsWith("opening-desk")).map((f) => ({ from: join(here, "media", f), to: `media/${f}` }))] });
 writeFileSync(join(out, "install.sh"), installScript(site, wheel, "dpibench"));
 for (const f of readdirSync(out).filter((x) => x.endsWith(".html"))) {
   const file = join(out, f);
