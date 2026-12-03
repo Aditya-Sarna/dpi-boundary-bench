@@ -199,3 +199,7 @@ body.home .top{position:absolute;left:0;right:0}
 .finale .sub{color:var(--finale-fg);max-width:none;font-size:12px}body.home main{padding-bottom:0}body.home .finale{margin-bottom:0}
 
 .lb td .ci{font-size:11px;color:#6a6a64;margin-left:4px}.lb td{white-space:nowrap}
+
+/* Sound switch, bottom left while the film plays */
+.sound{position:absolute;left:28px;bottom:28px;z-index:3;border:0;cursor:pointer;background:var(--paper);color:var(--ink);font:12px/1 var(--px);text-transform:uppercase;word-spacing:.3em;padding:16px 18px 13px;min-height:44px;border-radius:999px;transition:opacity .5s}
+.sound[hidden]{display:none}.opening.titled .sound{opacity:0;visibility:hidden;pointer-events:none}

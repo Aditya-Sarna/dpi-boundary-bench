@@ -47,6 +47,7 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 <img class="last" src="/media/opening-desk-last.webp" alt="" width="720" height="1280" fetchpriority="high">
 </div>
 <button class="play-intro" type="button" aria-label="Play the intro film">Play</button>
+<button class="sound" type="button" aria-label="Sound" aria-pressed="false" hidden><span class="t">Sound on</span></button>
 <button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 56, color: "#d0402f" })}<span class="t">SKIP</span></button>
 <div class="title">
 <h1 id="opening-h" class="mega" aria-label="DPI Boundary Bench">${word("DPI", "w1")}${word("BOUNDARY BENCH", "w2")}</h1>

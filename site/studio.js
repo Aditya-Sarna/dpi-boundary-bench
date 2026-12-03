@@ -31,8 +31,33 @@ if (op) {
     video.addEventListener("timeupdate", tick);
     video.addEventListener("playing", () => op.classList.add("rolling"), { once: true });
     video.addEventListener("ended", finish);
-    video.muted = true;
-    const tryPlay = () => video.play().then(() => op.classList.remove("blocked")).catch(() => op.classList.add("blocked"));
+    // Sound: play with it if the browser allows. Most browsers only allow sound after a click or key press, so
+    // otherwise the film starts silent and the first click, tap or key (or the button) turns the sound on.
+    const sound = op.querySelector(".sound");
+    let chosen = false; // the visitor has used the button, so nothing else changes the sound
+    const paint = () => {
+      sound.hidden = false;
+      sound.setAttribute("aria-pressed", String(!video.muted));
+      sound.querySelector(".t").textContent = video.muted ? "Sound on" : "Mute";
+    };
+    const tryPlay = async () => {
+      try {
+        video.muted = false;
+        await video.play();
+      } catch {
+        video.muted = true;
+        try { await video.play(); } catch { op.classList.add("blocked"); return; }
+      }
+      op.classList.remove("blocked");
+      paint();
+    };
+    sound.addEventListener("click", () => { chosen = true; video.muted = !video.muted; paint(); });
+    const unmute = (e) => {
+      if (chosen || op.classList.contains("titled") || e.target?.closest?.(".sound,.skip-intro,.play-intro") || e.key === "Escape") return;
+      tryPlay(); // falls back to silent if the browser still says no
+    };
+    addEventListener("click", unmute);
+    addEventListener("keydown", unmute);
     tryPlay();
     op.querySelector(".play-intro")?.addEventListener("click", tryPlay);
     // A stalled download never traps anyone: if nothing has played after 12s, show the title.
