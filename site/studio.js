@@ -29,7 +29,6 @@ if (op) {
       if (ring) whenDots(() => dots().set(ring, { value: Math.min(1, video.currentTime / len) }));
     };
     video.addEventListener("timeupdate", tick);
-    video.addEventListener("playing", () => op.classList.add("rolling"), { once: true });
     video.addEventListener("ended", finish);
     // Sound: play with it if the browser allows. Most browsers only allow sound after a click or key press, so
     // otherwise the film starts silent and the first click, tap or key (or the button) turns the sound on.

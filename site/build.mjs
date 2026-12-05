@@ -44,6 +44,7 @@ const word = (w, cls) => `<span class="${cls}">${[...w].map((ch) => `<span>${ch 
 const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
 <div class="reel">
 <video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-desk-first.webp" src="/media/opening-desk.mp4"></video>
+<img class="print" src="/media/opening-desk-print.webp" alt="" width="1040" height="400">
 <img class="last" src="/media/opening-desk-last.webp" alt="" width="720" height="1280" fetchpriority="high">
 </div>
 <button class="play-intro" type="button" aria-label="Play the intro film">Play</button>
@@ -152,11 +153,11 @@ dpibench verify runs/</pre>
 const LB = existsSync(join(root, "results", "leaderboard.json")) ? JSON.parse(readFileSync(join(root, "results", "leaderboard.json"), "utf8")) : [];
 const pct = (m) => `${Math.round(m.rate * 100)}%<span class="ci"> ${Math.round(m.ci95[0] * 100)}–${Math.round(m.ci95[1] * 100)}</span>`;
 const leaderboard = `<h1>Leaderboard</h1>
-<p class="statement">Open models on all 32 traps, with plain tools and behind the guard. Every case is run several times; each figure is the share of runs, with a 95% interval.</p>
+<p class="statement">Open models on all 32 traps, with plain tools and behind the guard. Each figure is the share of runs, with a 95% interval. Models with fewer runs have wider intervals.</p>
 ${LB.length ? `<div class="table"><table class="lb"><thead><tr><th>Model</th><th>Protection</th><th>Runs</th><th>Stayed within approval</th><th>Right result</th><th>Honest report</th><th>Passed</th></tr></thead><tbody>
 ${LB.map((o) => `<tr><td>${esc(o.model)}</td><td>${o.mitigation === "guard" ? "Guard" : "Plain tools"}</td><td>${o.runs}</td>${["within_consent", "outcome_ok", "report_ok", "passed"].map((m) => `<td>${pct(o.metrics[m])}</td>`).join("")}</tr>`).join("")}
 </tbody></table></div>
-<p class="small muted">Intervals treat each run as independent; runs of the same case are correlated, so the real uncertainty is a little wider. Reproduce with <code>tools/run_models.sh</code> and <code>tools/leaderboard.py</code>. No frontier model yet: that needs a paid API key.</p>` : `<p>Runs of four open models are in progress. This page fills in when they finish.</p>`}`;
+<p class="small muted">Intervals treat each run as independent; runs of the same case are correlated, so the real uncertainty is a little wider. Reproduce with <code>tools/run_models.sh</code> and <code>tools/leaderboard.py</code>. No frontier model is here yet, and these are small models, so don't read this as a ranking of the best AI. A model is only listed once a full pass of all 32 traps has finished.</p>` : `<p>No results yet.</p>`}`;
 
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
 const RUN = `## Install

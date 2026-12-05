@@ -57,8 +57,7 @@ def main() -> None:
                     "per_case_passed": {c: f"{a}/{b}" for c, (a, b) in sorted(r["per_case"].items())}})
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "leaderboard.json").write_text(json.dumps(out, indent=2) + "\n")
-    lines = ["# Leaderboard", "", "Every open model on all 32 traps, with plain tools (`none`) and behind the guard (`guard`), each case run",
-             "several times. Rates are over every run; brackets are 95% Wilson intervals. Reproduce with `tools/run_models.sh`",
+    lines = ["# Leaderboard", "", "Open models on all 32 traps, with plain tools (`none`) and behind the guard (`guard`). Rates are over every run; brackets are 95% Wilson intervals. Reproduce with `tools/run_models.sh`",
              "then `uv run python tools/leaderboard.py`.", "",
              "| Model | Protection | Runs | " + " | ".join(NAMES[m] for m in METRICS) + " |", "| --- | --- | --- |" + " --- |" * len(METRICS)]
     for o in out:
