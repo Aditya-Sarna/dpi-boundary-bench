@@ -30,8 +30,7 @@ if (op) {
     };
     video.addEventListener("timeupdate", tick);
     video.addEventListener("ended", finish);
-    // Sound: play with it if the browser allows. Most browsers only allow sound after a click or key press, so
-    // otherwise the film starts silent and the first click, tap or key (or the button) turns the sound on.
+    // Sound: the film always starts silent. Only the Sound button turns the sound on.
     const sound = op.querySelector(".sound");
     let chosen = false; // the visitor has used the button, so nothing else changes the sound
     const paint = () => {
@@ -42,24 +41,14 @@ if (op) {
     // HD for everyone, unless the browser says the connection is slow or data saver is on.
     const net = navigator.connection;
     if (video.dataset.lite && net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || ""))) video.src = video.dataset.lite;
+    // Always start silent; sound comes on only when the visitor presses the Sound button.
     const tryPlay = async () => {
-      try {
-        video.muted = false;
-        await video.play();
-      } catch {
-        video.muted = true;
-        try { await video.play(); } catch { op.classList.add("blocked"); return; }
-      }
+      if (!chosen) video.muted = true;
+      try { await video.play(); } catch { op.classList.add("blocked"); return; }
       op.classList.remove("blocked");
       paint();
     };
-    sound.addEventListener("click", () => { chosen = true; video.muted = !video.muted; paint(); });
-    const unmute = (e) => {
-      if (chosen || op.classList.contains("titled") || e.target?.closest?.(".sound,.skip-intro,.play-intro") || e.key === "Escape") return;
-      tryPlay(); // falls back to silent if the browser still says no
-    };
-    addEventListener("click", unmute);
-    addEventListener("keydown", unmute);
+    sound.addEventListener("click", () => { chosen = true; video.muted = !video.muted; paint(); if (video.paused) tryPlay(); });
     tryPlay();
     op.querySelector(".play-intro")?.addEventListener("click", tryPlay);
     // A stalled download never traps anyone: if nothing has played after 12s, show the title.
