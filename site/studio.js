@@ -140,28 +140,37 @@ if (bar && brandT) {
 }
 
 // ------------------------------------------------------------------ Story sections
-// A short narrative told in steps. The Dots picture beside it stays put while you scroll, and morphs to match
-// whichever step is in the middle of the screen: its pattern, colours and (for progress) how full it is.
+// A short narrative told as a centred timeline: each step becomes a card with its own small Dots picture and a tag,
+// the same on every screen. Cards rise in as they reach the screen.
 for (const story of document.querySelectorAll(".story")) {
-  const vis = story.querySelector(".story-vis [data-dots]");
-  const cap = story.querySelector(".story-cap");
-  const count = story.querySelector(".story-count");
   const steps = [...story.querySelectorAll("[data-step]")];
-  if (!vis || !steps.length) continue;
-  let current = null;
-  const show = (li) => {
-    if (li === current) return;
-    current = li;
-    steps.forEach((s) => s.classList.toggle("on", s === li));
+  for (const li of steps) {
     const d = li.dataset;
-    const next = { pattern: d.pattern, color: d.color, value: d.value === undefined ? undefined : Number(d.value) };
-    if (d.colors) next.look = { colors: d.colors.split(",") };
-    whenDots(() => window.dots.set(vis, next));
-    if (cap) cap.textContent = d.cap || "";
-    if (count) count.textContent = `${String(steps.indexOf(li) + 1).padStart(2, "0")} / ${String(steps.length).padStart(2, "0")}`;
-  };
-  const io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) show(e.target); },
-    { rootMargin: "-45% 0px -45% 0px" });
+    const card = document.createElement("div");
+    card.className = "card";
+    card.append(...li.childNodes);
+    if (d.cap) {
+      const tag = document.createElement("p");
+      tag.className = "tag";
+      tag.textContent = d.cap;
+      card.append(tag);
+    }
+    const ic = document.createElement("span");
+    ic.className = "ic";
+    ic.setAttribute("aria-hidden", "true");
+    const dot = document.createElement("span");
+    dot.dataset.dots = "";
+    dot.dataset.pattern = d.pattern || "pulse";
+    dot.dataset.lattice = "circle";
+    dot.dataset.size = "52";
+    if (d.color) dot.dataset.color = d.color;
+    if (d.value !== undefined) dot.dataset.value = d.value;
+    ic.append(dot);
+    li.replaceChildren(ic, card);
+  }
+  whenDots(() => window.dots.scan(story));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -12% 0px" });
   steps.forEach((s) => io.observe(s));
-  show(steps[0]);
 }

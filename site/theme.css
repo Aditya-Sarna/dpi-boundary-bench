@@ -158,29 +158,30 @@ body.home .top{position:absolute;left:0;right:0}
 .play-intro:hover{transform:translate(-50%,-50%) scale(1.08)}.opening.blocked:not(.titled) .play-intro{display:block}
 
 :root{--story-bg:#fff;--story-accent:#3d6e2e;--story-page:#fff;--finale-bg:#121212;--finale-fg:#efeee8}
-/* ------------------------------------------------------------ Story: sticky Dots picture + narrative steps */
-.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 80px;align-items:start;padding-top:110px}
-.story-head{grid-column:1/-1}
-.story-vis{position:sticky;top:18vh;display:grid;justify-items:center;gap:18px;padding:28px 0}
-.story-vis .frame{width:min(100%,380px);aspect-ratio:1;display:grid;place-items:center;border-radius:28px;background:var(--story-bg);border:2px solid var(--ink)}
-.story-count{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0}
-.story-cap{font:12px/1.5 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;text-align:center;min-height:3em;max-width:30ch;margin:0}
-.story-steps{list-style:none;margin:0;padding:0}
-.story-steps li{min-height:58vh;display:flex;flex-direction:column;justify-content:center;color:#6b6b6b;transition:color .5s var(--out)}
-.story-steps li .when{color:#6b6b6b;transition:color .5s}
-.story-steps li.on{color:var(--ink)}.story-steps li.on .when{color:var(--story-accent)}
-.story-steps .when{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;margin:0 0 14px}
-.story-steps h3{font:24px/1.25 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;margin:0 0 14px;-webkit-font-smoothing:none}
-.story-steps p{margin:0;max-width:42ch;font-size:15.5px}
-@media (max-width:860px){
-  .story{grid-template-columns:1fr;gap:0}
-  .story-vis{top:0;z-index:2;background:var(--story-page);padding:12px 0 10px;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:6px 14px}
-  .story-vis .frame{width:96px;border-radius:18px;grid-row:span 2}
-  .story-cap{text-align:left;min-height:0}
-  .story-steps li{min-height:46vh}
-  .story-steps h3{font-size:12px;line-height:1.6}
+/* ------------------------------------------------------------ Story: a centred timeline of steps, the same on every screen */
+.story{max-width:760px;margin:0 auto;padding-top:110px;text-align:center}
+.story-head .statement{margin-left:auto;margin-right:auto}.story-head .eyebrow{justify-content:center}
+.story-vis{display:none}
+.story-steps{list-style:none;margin:56px auto 0;padding:0;position:relative;display:grid;justify-items:center}
+.story-steps::before{content:"";position:absolute;left:50%;top:40px;bottom:60px;width:2px;transform:translateX(-50%);background:repeating-linear-gradient(var(--ink) 0 6px,transparent 6px 14px);opacity:.3}
+.story-steps li{position:relative;display:grid;justify-items:center;width:100%;max-width:580px;padding:0 0 48px}
+.story-steps li:last-child{padding-bottom:0}
+.story-steps .ic{position:relative;z-index:1;width:80px;height:80px;margin:0 0 -14px;border-radius:22px;background:var(--story-bg);border:2px solid var(--ink);display:grid;place-items:center}
+.story-steps .card{position:relative;width:100%;box-sizing:border-box;padding:34px 26px 24px;border:2px solid var(--ink);border-radius:20px;background:var(--story-page);box-shadow:6px 6px 0 var(--story-accent)}
+.story-steps .when{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;color:var(--story-accent);margin:0 0 12px}
+.story-steps h3{font:24px/1.3 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;margin:0 0 12px;-webkit-font-smoothing:none}
+.story-steps p{margin:0 auto;max-width:44ch;font-size:15.5px}
+.story-steps .tag{display:inline-block;margin:16px 0 0;padding:6px 12px 4px;border-radius:999px;background:var(--story-bg);border:1px solid rgba(0,0,0,.14);font:12px/1.4 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em}
+html.reveal-on .story-steps li{opacity:0;transform:translateY(28px);transition:opacity .7s var(--out),transform .7s var(--out)}
+html.reveal-on .story-steps li.on{opacity:1;transform:none}
+@media (max-width:700px){
+  .story{padding-top:80px}.story-steps{margin-top:40px}.story-steps li{padding-bottom:36px}
+  .story-steps .ic{width:64px;height:64px;border-radius:18px}
+  .story-steps .card{padding:28px 18px 20px;box-shadow:4px 4px 0 var(--story-accent)}
+  .story-steps h3{font-size:16px;line-height:1.5}
+  .story-steps p{font-size:15px}
 }
-
+@media (prefers-reduced-motion:reduce){html.reveal-on .story-steps li{opacity:1;transform:none}}
 
 /* ------------------------------------------------------------ Finale: a quiet Dots field with the name over it */
 .finale{position:relative;overflow:hidden;display:grid;place-items:center;min-height:72vh;margin-top:120px;background:var(--finale-bg);color:var(--finale-fg)}
