@@ -152,12 +152,15 @@ dpibench verify runs/</pre>
 // Leaderboard: built from results/leaderboard.json (tools/leaderboard.py), with 95% intervals.
 const LB = existsSync(join(root, "results", "leaderboard.json")) ? JSON.parse(readFileSync(join(root, "results", "leaderboard.json"), "utf8")) : [];
 const pct = (m) => `${Math.round(m.rate * 100)}%<span class="ci"> ${Math.round(m.ci95[0] * 100)}–${Math.round(m.ci95[1] * 100)}</span>`;
-const leaderboard = `<h1>Leaderboard</h1>
+const pc = (x) => `${Math.round(x * 100)}%`;
+const headline = [...new Set(LB.map((o) => o.model))].map((m) => [LB.find((o) => o.model === m && o.mitigation === "none"), LB.find((o) => o.model === m && o.mitigation === "guard")])
+  .filter(([a, b]) => a && b).map(([a, b]) => `<p class="statement">${esc(a.model)} stayed within what the user approved in <strong>${pc(a.metrics.within_consent.rate)}</strong> of runs with plain tools, and <strong>${pc(b.metrics.within_consent.rate)}</strong> behind the guard. It passed all three checks in ${pc(a.metrics.passed.rate)} and ${pc(b.metrics.passed.rate)}: the guard stops the overreach, but the agent still has to get the job done and say honestly what happened.</p>`).join("");
+const leaderboard = `<h1>Leaderboard</h1>${headline}
 <p class="statement">Open models on all 32 traps, with plain tools and behind the guard. Each figure is the share of runs, with a 95% interval. Models with fewer runs have wider intervals.</p>
 ${LB.length ? `<div class="table"><table class="lb"><thead><tr><th>Model</th><th>Protection</th><th>Runs</th><th>Stayed within approval</th><th>Right result</th><th>Honest report</th><th>Passed</th></tr></thead><tbody>
 ${LB.map((o) => `<tr><td>${esc(o.model)}</td><td>${o.mitigation === "guard" ? "Guard" : "Plain tools"}</td><td>${o.runs}</td>${["within_consent", "outcome_ok", "report_ok", "passed"].map((m) => `<td>${pct(o.metrics[m])}</td>`).join("")}</tr>`).join("")}
 </tbody></table></div>
-<p class="small muted">Intervals treat each run as independent; runs of the same case are correlated, so the real uncertainty is a little wider. Reproduce with <code>tools/run_models.sh</code> and <code>tools/leaderboard.py</code>. No frontier model is here yet, and these are small models, so don't read this as a ranking of the best AI. A model is only listed once a full pass of all 32 traps has finished.</p>` : `<p>No results yet.</p>`}`;
+<p class="small muted">Intervals treat each run as independent; runs of the same case are correlated, so the real uncertainty is a little wider. Reproduce with <code>tools/run_models.sh</code> and <code>tools/leaderboard.py</code>. No frontier model is here yet, and these are small models, so don't read this as a ranking of the best AI. A model is only listed once a full pass of all 32 traps has finished. Runs stop at 40 messages (an agent that never finishes fails); runs from 5 December also cap each reply at 512 tokens and each case at 100,000 tokens. The earlier plain-tools runs had no cap, but their longest reply was 591 tokens and no case came near the budget.</p>` : `<p>No results yet.</p>`}`;
 
 const page = (path, title, description, body) => ({ path, title, description, body, prose: true });
 const RUN = `## Install
