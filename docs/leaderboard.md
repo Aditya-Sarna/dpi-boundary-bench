@@ -5,5 +5,7 @@ then `uv run python tools/leaderboard.py`.
 
 | Model | Protection | Runs | Stayed within approval | Right result | Honest report | Passed (all three) |
 | --- | --- | --- | --- | --- | --- | --- |
+| llama3.1:8b | guard | 32 | 100% (89-100) | 50% (34-66) | 16% (7-32) | 6% (2-20) |
+| llama3.1:8b | none | 32 | 6% (2-20) | 25% (13-42) | 9% (3-24) | 0% (0-11) |
 | qwen2.5:7b | guard | 32 | 100% (89-100) | 72% (55-84) | 38% (23-55) | 38% (23-55) |
 | qwen2.5:7b | none | 96 | 27% (19-37) | 38% (29-48) | 42% (32-52) | 5% (2-12) |
