@@ -28,7 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--log-dir", default="logs", help="folder for Inspect logs")
     e.add_argument("--max-connections", type=int, default=4)
     e.add_argument("--epochs", type=int, default=1, help="run every case this many times (for pass rates with confidence intervals)")
-    e.add_argument("--max-tokens", type=int, default=1024, help="cap on each model reply, so a model stuck repeating itself cannot stall a run")
+    e.add_argument("--max-tokens", type=int, default=512, help="cap on each model reply, so a model stuck repeating itself cannot stall a run")
+    e.add_argument("--token-limit", type=int, default=100_000, help="total token budget per case (normal runs use under 55,000); running out counts as a failure")
     e.add_argument("--agent", help="your own agent: a module.factory returning an Inspect solver (default: a ReAct agent)")
     e.add_argument("-M", "--model-arg", action="append", default=[], metavar="KEY=VALUE",
                    help="model option, e.g. -M emulate_tools=true for local models without native tool calls")
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         for kv in a.model_arg:
             k, _, v = kv.partition("=")
             margs[k] = {"true": True, "false": False}.get(v.lower(), v)
-        logs = inspect_eval([dpi_boundary(mitigation=m, agent=a.agent, log_dir=str(a.out)) for m in ms], model=a.model,
+        logs = inspect_eval([dpi_boundary(mitigation=m, agent=a.agent, log_dir=str(a.out), token_limit=a.token_limit) for m in ms], model=a.model,
                             model_args=margs, log_dir=a.log_dir, max_connections=a.max_connections, epochs=a.epochs, max_tokens=a.max_tokens)
         print(f"{sum(lg.status == 'success' for lg in logs)}/{len(logs)} runs finished. Check the evidence: dpibench verify {a.out}")
         return 0

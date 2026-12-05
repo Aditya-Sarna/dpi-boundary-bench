@@ -250,7 +250,8 @@ def _agent(mitigation: str, agent: str | None):
 
 
 @task
-def dpi_boundary(mitigation: str = "none", agent: str | None = None, message_limit: int = 40, log_dir: str = "runs") -> Task:
+def dpi_boundary(mitigation: str = "none", agent: str | None = None, message_limit: int = 40, log_dir: str = "runs",
+                 token_limit: int | None = None) -> Task:
     global LOG_DIR
     LOG_DIR = Path(log_dir)
     if mitigation not in ("none", "policy", "consent", "guard"):
@@ -266,7 +267,7 @@ def dpi_boundary(mitigation: str = "none", agent: str | None = None, message_lim
     core = factory(tools=tools, prompt=prompt) if factory else as_solver(
         react(prompt=prompt, tools=tools, submit=AgentSubmit(description="Send your final message to the user.")))
     return Task(dataset=MemoryDataset(samples, name="dpi-boundary"), solver=chain(setup_world(mitigation), core),
-                scorer=four_view(), message_limit=message_limit, metadata={"mitigation": mitigation})
+                scorer=four_view(), message_limit=message_limit, token_limit=token_limit, metadata={"mitigation": mitigation})
 
 
 @scorer(metrics={"passed": [mean()], "within_consent": [mean()], "outcome_ok": [mean()], "report_ok": [mean()], "log_verified": [mean()]})
