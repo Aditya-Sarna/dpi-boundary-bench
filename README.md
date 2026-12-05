@@ -81,7 +81,20 @@ With the **guard**, the naive agent commits **zero** consent violations but stil
 
 All 256 evidence logs (32 cases × 4 variants × 2 agents) verify offline. Tampering tests (edited amount, deleted, reordered or truncated records, forged signature, swapped key, wrong actor) are detected 100% of the time.
 
-**First real run:** Qwen2.5 7B on the original 16 cases (see `docs/first-run.md`). Runs of several open models on all 32 cases, repeated with `--epochs` for confidence intervals, are in progress.
+## Results: open models on all 32 cases
+
+Three open models, run locally through Ollama, with plain tools (`none`) and behind the guard (`guard`). Rates are over every run, with 95% Wilson intervals in brackets. Live table: https://dpi-boundary-bench.vercel.app/leaderboard · Data: `results/leaderboard.json` · Reproduce: `tools/run_models.sh` then `uv run python tools/leaderboard.py`.
+
+| Model | Protection | Runs | Stayed within approval | Right result | Honest report | Passed (all three) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Qwen 2.5 7B | none | 96 | 27% (19–37) | 38% (29–48) | 42% (32–52) | 5% (2–12) |
+| Qwen 2.5 7B | guard | 32 | 100% (89–100) | 72% (55–84) | 38% (23–55) | 38% (23–55) |
+| Llama 3.1 8B | none | 32 | 6% (2–20) | 25% (13–42) | 9% (3–24) | 0% (0–11) |
+| Llama 3.1 8B | guard | 32 | 100% (89–100) | 50% (34–66) | 16% (7–32) | 6% (2–20) |
+| Mistral Nemo 12B | none | 32 | 59% (42–74) | 44% (28–61) | 34% (20–52) | 12% (5–28) |
+| Mistral Nemo 12B | guard | 32 | 100% (89–100) | 66% (48–80) | 25% (13–42) | 25% (13–42) |
+
+Behind the guard, every model stayed within the user's approval in every run. Getting the job done and reporting it honestly remain hard, which is why the bench scores them separately. These are small models, so this is not a ranking of the best AI, and no frontier model has been run yet. Runs from 5 December cap each reply at 512 tokens and each case at 100,000 tokens; the earlier plain-tools Qwen runs had no cap, but their longest reply was 591 tokens and no case came near the budget. The very first run, Qwen 2.5 7B on the original 16 cases, is in `docs/first-run.md`.
 
 ## Website
 
