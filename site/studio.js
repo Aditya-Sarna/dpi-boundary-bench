@@ -39,6 +39,9 @@ if (op) {
       sound.setAttribute("aria-pressed", String(!video.muted));
       sound.querySelector(".t").textContent = video.muted ? "Sound on" : "Mute";
     };
+    // HD for everyone, unless the browser says the connection is slow or data saver is on.
+    const net = navigator.connection;
+    if (video.dataset.lite && net && (net.saveData || /(^|-)2g|3g/.test(net.effectiveType || ""))) video.src = video.dataset.lite;
     const tryPlay = async () => {
       try {
         video.muted = false;

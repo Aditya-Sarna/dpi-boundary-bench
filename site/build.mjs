@@ -43,7 +43,7 @@ const word = (w, cls) => `<span class="${cls}">${[...w].map((ch) => `<span>${ch 
 
 const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
 <div class="reel">
-<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-desk-first.webp" src="/media/opening-desk.mp4"></video>
+<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-desk-first.webp" src="/media/opening-desk.mp4" data-lite="/media/opening-desk-720.mp4"></video>
 <img class="print" src="/media/opening-desk-print.webp" alt="" width="1040" height="400">
 <img class="last" src="/media/opening-desk-last.webp" alt="" width="720" height="1280" fetchpriority="high">
 </div>

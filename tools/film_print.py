@@ -1,7 +1,7 @@
 """Make the newspaper's small print readable: a transparent patch laid over the (still) paper in the opening film.
 
 Usage: uv run --no-project --with opencv-python-headless --with pillow python tools/film_print.py
-Reads site/media/opening-desk.mp4; writes opening-desk-print.webp (the patch) and the first/last stills with it applied.
+Reads site/media/opening-desk.mp4 (any size, 9:16); writes opening-desk-print.webp (the patch) and the first/last stills with it applied.
 """
 from pathlib import Path
 
@@ -16,9 +16,14 @@ cap = cv2.VideoCapture(str(M / "opening-desk.mp4"))
 n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 frames = {}
 for i in (0, n - 1):
-    cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-    frames[i] = cap.read()[1]
-f = frames[0]
+    for j in range(i, max(-1, i - 5), -1):  # the reported frame count can be one too many
+        cap.set(cv2.CAP_PROP_POS_FRAMES, j)
+        ok, img = cap.read()
+        if ok:
+            frames[i] = img
+            break
+k = frames[0].shape[1] / 720  # the patch is worked out on a 720-wide frame; the film itself may be larger
+f = cv2.resize(frames[0], (720, 1280), interpolation=cv2.INTER_AREA) if k != 1 else frames[0]
 
 # Areas to clean: the line under the headline (leaving the tail of the y alone), and the badge text.
 mask = np.zeros(f.shape[:2], np.uint8)
@@ -43,6 +48,6 @@ text("THE CONSENT TIMES", 46, 413, 360, 1.0)
 im.save(M / "opening-desk-print.webp", quality=90)
 for i, name in ((0, "first"), (n - 1, "last")):
     base = Image.fromarray(frames[i][:, :, ::-1]).convert("RGBA")
-    base.alpha_composite(im.resize((W, H), Image.LANCZOS), (X, Y))
+    base.alpha_composite(im.resize((round(W * k), round(H * k)), Image.LANCZOS), (round(X * k), round(Y * k)))
     base.convert("RGB").save(M / f"opening-desk-{name}.webp", quality=84)
 print("patch at", [round(v, 4) for v in (X / 720, Y / 1280, W / 720, H / 1280)])
